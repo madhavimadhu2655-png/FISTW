@@ -1,0 +1,41 @@
+version: "3.9"
+
+# Optional monitoring stack. Run alongside the main stack with:
+#   docker compose -f docker-compose.yml -f docker-compose.monitoring.yml up -d
+#
+# Grafana: http://localhost:3001 (default login admin/admin, change it)
+# Prometheus: http://localhost:9090
+#
+# This is a starting point, not a production monitoring setup — no
+# persistent alerting rules, no dashboards pre-loaded (add JSON dashboards
+# under monitoring/grafana-dashboards/ and provision them via a Grafana
+# provisioning config for a real deployment). Loki (log aggregation) is
+# not included here; wiring pino's JSON output to Loki via Promtail is a
+# reasonable next step once this is running in a real environment.
+services:
+  prometheus:
+    image: prom/prometheus:latest
+    restart: unless-stopped
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    ports:
+      - "9090:9090"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  grafana:
+    image: grafana/grafana:latest
+    restart: unless-stopped
+    ports:
+      - "3001:3000"
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: admin
+    volumes:
+      - grafana-data:/var/lib/grafana
+    depends_on:
+      - prometheus
+
+volumes:
+  prometheus-data:
+  grafana-data:

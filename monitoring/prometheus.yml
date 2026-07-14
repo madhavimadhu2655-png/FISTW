@@ -1,0 +1,11 @@
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+  - job_name: "socialapp-backend"
+    static_configs:
+      # host.docker.internal lets the Prometheus container reach the
+      # backend running on the host via `npm run dev` (outside Docker).
+      # If you containerize the backend too, point this at its service
+      # name/port on the shared Docker network instead.
+      - targets: ["host.docker.internal:4000"]
